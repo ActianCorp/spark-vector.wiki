@@ -15,6 +15,13 @@ A: Spark-Vector connects to Vector:
 * the Spark executors executing some piece of the `InsertRDD` will open a socket connection to `Vector` worker nodes based on the information obtained by the driver
 * when unloading data out of Vector, only one Spark executor executing the `ScanRDD` will connect via JDBC to the Vector leader node and will issue a SQL select statement and consume its results.
 
+**Q: How does the transactional model look like? Do we start a new transaction and commit every time we execute a SQL or Dataframe operation on a Vector data source? Do we keep a connection open in between operations? Is there a transaction open in between operations?**
+
+A: We start a new transaction and commit every time we execute an operation.
+
+**Q: What determines the number of data streams and the level of parallelism? We have a number of Spark executors that can be fixed on the command line, or automatically determined (I think, when using YARN, right?). We have a number of nodes and we have a number of partitions. How do these variables interact and what determines the level of parallelism in the end?**
+
+A: Number of executors `E` is determined by Spark (indeed either statically assigned or after negotiation with Yarn). When trying to load to a partitioned table with `P` partitions on `N` Vector workers/nodes with a `MPL`(Vector maximum parallelism level) we will allocate a number of `D` Vector datastreams where `D` is >= `P` and if `P` <= `MPL` then `D` is also <= `MPL`. The value is determined depending on the load on Vector (empty system = MAX(`MPL`, `P`), loaded system = `P`). `D` is also the number of `InsertRDD` partitions and, consequently, the number of tasks that Spark will execute (at the last stage) to load data into `Vector`. These `D` tasks are allocated to the `E` executors with locality preference (it is possible that not all `D` tasks are run at the same time if `D` > `E`).
 
  
 
