@@ -13,7 +13,7 @@ A: Spark-Vector connects to Vector:
 * on the driver, when the register temporary table statement is submitted, so that it can obtain the schema (column data types) for the `VectorRelation`. It does so via JDBC inside a single-use transaction.
 * on the driver, when inserting data into Vector, Spark-Vector first contacts Vector via JDBC to inform it that it needs to be prepared to load data into the specified table. Using the same transaction, it obtains the needed information (authentication roles and hostnames and port # of Vector worker nodes) to start loading.
 * the Spark executors that process some piece of the `InsertRDD` will open a socket connection to `Vector` worker nodes based on the information obtained by the driver
-* when unloading data out of Vector, only one Spark executor executing the `ScanRDD` will connect via JDBC to the Vector leader node and will issue a SQL select statement and consume its results.
+* when unloading data out of Vector, the Spark executor (only one) processing the `ScanRDD` will connect via JDBC to the Vector leader node and will issue a SQL select statement and consume its results.
 
 **Q: How does the transactional model look like? Do we start a new transaction and commit every time we execute a SQL or Dataframe operation on a Vector data source? Do we keep a connection open in between operations? Is there a transaction open in between operations?**
 
