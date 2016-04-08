@@ -23,5 +23,8 @@ A: We start a new transaction and commit every time we execute an operation.
 
 A: Number of executors `E` is determined by Spark (indeed either statically assigned or after negotiation with Yarn). When trying to load to a partitioned table with `P` partitions on `N` Vector workers/nodes with a `MPL`(Vector maximum parallelism level) we will allocate a number of `D` Vector datastreams where `D` is >= `P` and if `P` <= `MPL` then `D` is also <= `MPL`. The value is determined depending on the load on Vector (empty system = MAX(`MPL`, `P`), loaded system = `P`). `D` is also the number of `InsertRDD` partitions and, consequently, the number of tasks that Spark will execute (at the last stage) to load data into `Vector`. These `D` tasks are allocated to the `E` executors with locality preference (it is possible that not all `D` tasks are run at the same time if `D` > `E`).
 
+**Q: How does the predicate pushdown currently work? Is it Catalyst who figures it out and makes the lists of columns/predicates? Who generates the WHERE (or the complete SQL query, for that matter) that we send over JDBC to Vector?**
+
+A: The list of columns/predicates is indeed figured out by the catalyst and in `VectorRelation`'s buildScan method these columns/[filter](https://spark.apache.org/docs/1.5.1/api/scala/index.html#org.apache.spark.sql.sources.Filter)s are used to generate the appropriate Vector [select statement](https://github.com/ActianCorp/spark-vector/blob/master/src/main/scala/com/actian/spark_vector/sql/VectorRelation.scala#L60)
  
 
