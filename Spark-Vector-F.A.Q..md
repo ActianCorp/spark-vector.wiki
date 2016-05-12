@@ -14,7 +14,7 @@ A: Spark-Vector connects to Vector:
 * on the driver, when inserting data into Vector, Spark-Vector first contacts Vector via JDBC to inform it that it needs to be prepared to load data into the specified table. Using the same transaction, it obtains the needed information (authentication roles and hostnames and port # of Vector worker nodes) to start loading.
 * the Spark executors that process some piece of the `InsertRDD` will open a socket connection to `Vector` worker nodes based on the information obtained by the driver
 * sequential unload in `0.1.x`: when unloading data out of Vector, the Spark executor processing the `ScanRDD` will connect via JDBC to the Vector leader node, issue a SQL select statement and consume its results.
-* parallel unload in `0.2.x` and `master`: when unloading data out of Vector, the Spark executor processing the `ScanRDD`s will connect via JDBC to the Vector leader node, issue a SQL select statement to the Vector master, and then spawn other executors to consume its results through multiple (parallel) DataStreams.
+* parallel unload in `0.2.x` and `master`: when unloading data out of Vector, the Spark executor processing the `ScanRDD`s will connect via JDBC to the Vector leader node, issue a SQL select statement to the Vector master, and then spawn other executors to consume its results through multiple `DataStreams` in parallel.
 
 **Q: How does the transactional model look like? Do we start a new transaction and commit every time we execute a SQL or Dataframe operation on a Vector data source? Do we keep a connection open in between operations? Is there a transaction open in between operations?**
 
